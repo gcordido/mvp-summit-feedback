@@ -5,18 +5,12 @@ import os
 
 
 SAMPLE_TOPICS = [
-    {"id": "azure-devops", "name": "Azure DevOps", "category": "Developer Tools", "description": "Azure Boards, Pipelines, Repos, and more"},
-    {"id": "github", "name": "GitHub", "category": "Developer Tools", "description": "GitHub platform, Copilot, Actions, and ecosystem"},
-    {"id": "visual-studio", "name": "Visual Studio", "category": "Developer Tools", "description": "Visual Studio IDE and extensions"},
-    {"id": "vs-code", "name": "VS Code", "category": "Developer Tools", "description": "Visual Studio Code editor and extensions"},
-    {"id": "dotnet", "name": ".NET", "category": "Frameworks", "description": ".NET runtime, ASP.NET, MAUI, and libraries"},
-    {"id": "azure-ai", "name": "Azure AI", "category": "AI & ML", "description": "Azure OpenAI, Cognitive Services, ML platform"},
-    {"id": "microsoft-365", "name": "Microsoft 365", "category": "Productivity", "description": "Microsoft 365 platform, Graph API, Teams development"},
-    {"id": "power-platform", "name": "Power Platform", "category": "Low Code", "description": "Power Apps, Power Automate, Power BI"},
-    {"id": "azure-cloud", "name": "Azure Cloud", "category": "Cloud", "description": "Azure compute, storage, networking, and services"},
-    {"id": "windows", "name": "Windows", "category": "Platforms", "description": "Windows platform, WinUI, and developer experience"},
-    {"id": "security", "name": "Security", "category": "Security", "description": "Microsoft Security, Defender, identity and access"},
-    {"id": "general", "name": "General / Other", "category": "General", "description": "General feedback about the MVP Summit experience"},
+    {"id": "microsoft-foundry", "name": "Microsoft Foundry", "category": "Platform", "description": "Microsoft Foundry platform and services"},
+    {"id": "foundry-iq", "name": "Foundry IQ", "category": "Platform", "description": "Foundry IQ intelligence and insights"},
+    {"id": "foundry-control-plate", "name": "Foundry Control Plate", "category": "Platform", "description": "Foundry Control Plate management and orchestration"},
+    {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities"},
+    {"id": "agent-framework", "name": "Agent Framework", "category": "AI", "description": "Agent Framework for building AI agents"},
+    {"id": "other", "name": "Other / Not Listed", "category": "General", "description": "Feedback on topics not listed above"},
 ]
 
 

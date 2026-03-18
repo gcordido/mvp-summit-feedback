@@ -118,6 +118,21 @@ QR code images are saved to `frontend/qr/` by default. Use `--output-dir` to cha
 | `/admin/login.html` | Admin login |
 | `/admin/dashboard.html` | Admin dashboard — filter, review, export |
 
+## Topic Slugs
+
+Use these slugs as the `?topic=` parameter for submit and kiosk URLs.
+
+| Topic | Slug | Example Kiosk URL |
+|-------|------|-------------------|
+| Microsoft Foundry | `microsoft-foundry` | `/kiosk.html?topic=microsoft-foundry` |
+| Foundry IQ | `foundry-iq` | `/kiosk.html?topic=foundry-iq` |
+| Foundry Control Plate | `foundry-control-plate` | `/kiosk.html?topic=foundry-control-plate` |
+| Speech Services | `speech-services` | `/kiosk.html?topic=speech-services` |
+| Agent Framework | `agent-framework` | `/kiosk.html?topic=agent-framework` |
+| Other / Not Listed | `other` | `/kiosk.html?topic=other` |
+
+> **Tip:** Replace `/kiosk.html` with `/submit.html` for the standard feedback form. These same slugs are used for QR code generation.
+
 ## Environment Variables
 
 Configure these as Azure Static Web App **application settings** (or in `api/local.settings.json` for local dev):

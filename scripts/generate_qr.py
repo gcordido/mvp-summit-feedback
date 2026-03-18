@@ -16,18 +16,12 @@ import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
 SAMPLE_TOPICS = [
-    {"id": "azure-devops", "name": "Azure DevOps"},
-    {"id": "github", "name": "GitHub"},
-    {"id": "visual-studio", "name": "Visual Studio"},
-    {"id": "vs-code", "name": "VS Code"},
-    {"id": "dotnet", "name": ".NET"},
-    {"id": "azure-ai", "name": "Azure AI"},
-    {"id": "microsoft-365", "name": "Microsoft 365"},
-    {"id": "power-platform", "name": "Power Platform"},
-    {"id": "azure-cloud", "name": "Azure Cloud"},
-    {"id": "windows", "name": "Windows"},
-    {"id": "security", "name": "Security"},
-    {"id": "general", "name": "General / Other"},
+    {"id": "microsoft-foundry", "name": "Microsoft Foundry"},
+    {"id": "foundry-iq", "name": "Foundry IQ"},
+    {"id": "foundry-control-plate", "name": "Foundry Control Plate"},
+    {"id": "speech-services", "name": "Speech Services"},
+    {"id": "agent-framework", "name": "Agent Framework"},
+    {"id": "other", "name": "Other / Not Listed"},
 ]
 
 IMG_WIDTH = 400

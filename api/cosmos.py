@@ -6,18 +6,12 @@ from azure.cosmos import CosmosClient, PartitionKey, exceptions
 _client = None
 
 SAMPLE_TOPICS = [
-    {"id": "azure-devops", "name": "Azure DevOps", "category": "Developer Tools", "description": "Azure Boards, Pipelines, Repos, and more", "active": True},
-    {"id": "github", "name": "GitHub", "category": "Developer Tools", "description": "GitHub platform, Copilot, Actions, and ecosystem", "active": True},
-    {"id": "visual-studio", "name": "Visual Studio", "category": "Developer Tools", "description": "Visual Studio IDE and extensions", "active": True},
-    {"id": "vs-code", "name": "VS Code", "category": "Developer Tools", "description": "Visual Studio Code editor and extensions", "active": True},
-    {"id": "dotnet", "name": ".NET", "category": "Frameworks", "description": ".NET runtime, ASP.NET, MAUI, and libraries", "active": True},
-    {"id": "azure-ai", "name": "Azure AI", "category": "AI & ML", "description": "Azure OpenAI, Cognitive Services, ML platform", "active": True},
-    {"id": "microsoft-365", "name": "Microsoft 365", "category": "Productivity", "description": "Microsoft 365 platform, Graph API, Teams development", "active": True},
-    {"id": "power-platform", "name": "Power Platform", "category": "Low Code", "description": "Power Apps, Power Automate, Power BI", "active": True},
-    {"id": "azure-cloud", "name": "Azure Cloud", "category": "Cloud", "description": "Azure compute, storage, networking, and services", "active": True},
-    {"id": "windows", "name": "Windows", "category": "Platforms", "description": "Windows platform, WinUI, and developer experience", "active": True},
-    {"id": "security", "name": "Security", "category": "Security", "description": "Microsoft Security, Defender, identity and access", "active": True},
-    {"id": "general", "name": "General / Other", "category": "General", "description": "General feedback about the MVP Summit experience", "active": True},
+    {"id": "microsoft-foundry", "name": "Microsoft Foundry", "category": "Platform", "description": "Microsoft Foundry platform and services", "active": True},
+    {"id": "foundry-iq", "name": "Foundry IQ", "category": "Platform", "description": "Foundry IQ intelligence and insights", "active": True},
+    {"id": "foundry-control-plate", "name": "Foundry Control Plate", "category": "Platform", "description": "Foundry Control Plate management and orchestration", "active": True},
+    {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities", "active": True},
+    {"id": "agent-framework", "name": "Agent Framework", "category": "AI", "description": "Agent Framework for building AI agents", "active": True},
+    {"id": "other", "name": "Other / Not Listed", "category": "General", "description": "Feedback on topics not listed above", "active": True},
 ]
 
 
