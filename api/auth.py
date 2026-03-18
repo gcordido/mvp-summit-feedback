@@ -28,8 +28,13 @@ def verify_token(token):
 
 
 def get_admin_from_request(req):
-    auth_header = req.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
+    # Try custom header first (SWA strips standard Authorization header)
+    token = req.headers.get("X-Auth-Token", "")
+    if not token:
+        # Fall back to standard Authorization header (for local dev)
+        auth_header = req.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+    if not token:
         return None
-    token = auth_header[7:]
     return verify_token(token)

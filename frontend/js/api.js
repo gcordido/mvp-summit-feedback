@@ -9,10 +9,11 @@ const api = {
         window.location.href = '/admin/login.html';
         return;
       }
-      headers['Authorization'] = `Bearer ${token}`;
+      headers['Authorization'] = 'Bearer ' + token;
+      headers['X-Auth-Token'] = token;
     }
 
-    const res = await fetch(`${API_BASE}${path}`, { headers });
+    const res = await fetch(API_BASE + path, { headers });
 
     if (res.status === 401) {
       this.clearToken();
@@ -21,8 +22,8 @@ const api = {
     }
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || err.detail || `Request failed: ${res.status}`);
+      const err = await res.json().catch(function () { return {}; });
+      throw new Error(err.error || err.detail || 'Request failed: ' + res.status);
     }
 
     return res.json();
@@ -36,12 +37,13 @@ const api = {
         window.location.href = '/admin/login.html';
         return;
       }
-      headers['Authorization'] = `Bearer ${token}`;
+      headers['Authorization'] = 'Bearer ' + token;
+      headers['X-Auth-Token'] = token;
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(API_BASE + path, {
       method: 'POST',
-      headers,
+      headers: headers,
       body: JSON.stringify(data),
     });
 
@@ -52,8 +54,8 @@ const api = {
     }
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || err.detail || `Request failed: ${res.status}`);
+      const err = await res.json().catch(function () { return {}; });
+      throw new Error(err.error || err.detail || 'Request failed: ' + res.status);
     }
 
     return res.json();

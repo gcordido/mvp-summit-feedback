@@ -318,7 +318,7 @@
 
             try {
                 const res = await fetch(url, {
-                    headers: { 'Authorization': 'Bearer ' + api.getToken() },
+                    headers: { 'Authorization': 'Bearer ' + api.getToken(), 'X-Auth-Token': api.getToken() },
                 });
 
                 if (res.status === 401) {
