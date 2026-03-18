@@ -177,17 +177,17 @@ def get_feedback_stats():
     ))
     today_count = today_result[0] if today_result else 0
 
-    by_source_rows = list(container.query_items(
-        query="SELECT c.source, COUNT(1) AS count FROM c GROUP BY c.source",
+    by_source = {}
+    by_topic = {}
+    all_items = list(container.query_items(
+        query="SELECT c.source, c.topic_id FROM c",
         enable_cross_partition_query=True,
     ))
-    by_source = {row["source"]: row["count"] for row in by_source_rows}
-
-    by_topic_rows = list(container.query_items(
-        query="SELECT c.topic_id, COUNT(1) AS count FROM c GROUP BY c.topic_id",
-        enable_cross_partition_query=True,
-    ))
-    by_topic = {row["topic_id"]: row["count"] for row in by_topic_rows}
+    for item in all_items:
+        s = item.get("source", "unknown")
+        t = item.get("topic_id", "unknown")
+        by_source[s] = by_source.get(s, 0) + 1
+        by_topic[t] = by_topic.get(t, 0) + 1
 
     return {
         "total": total,
