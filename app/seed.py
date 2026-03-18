@@ -7,7 +7,7 @@ import os
 SAMPLE_TOPICS = [
     {"id": "microsoft-foundry", "name": "Microsoft Foundry", "category": "Platform", "description": "Microsoft Foundry platform and services"},
     {"id": "foundry-iq", "name": "Foundry IQ", "category": "Platform", "description": "Foundry IQ intelligence and insights"},
-    {"id": "foundry-control-plate", "name": "Foundry Control Plate", "category": "Platform", "description": "Foundry Control Plate management and orchestration"},
+    {"id": "foundry-control-plane", "name": "Foundry Control Plane", "category": "Platform", "description": "Foundry Control Plane management and orchestration"},
     {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities"},
     {"id": "agent-framework", "name": "Agent Framework", "category": "AI", "description": "Agent Framework for building AI agents"},
     {"id": "other", "name": "Other / Not Listed", "category": "General", "description": "Feedback on topics not listed above"},

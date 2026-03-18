@@ -126,7 +126,7 @@ Use these slugs as the `?topic=` parameter for submit and kiosk URLs.
 |-------|------|-------------------|
 | Microsoft Foundry | `microsoft-foundry` | `/kiosk.html?topic=microsoft-foundry` |
 | Foundry IQ | `foundry-iq` | `/kiosk.html?topic=foundry-iq` |
-| Foundry Control Plate | `foundry-control-plate` | `/kiosk.html?topic=foundry-control-plate` |
+| Foundry Control Plane | `foundry-control-plane` | `/kiosk.html?topic=foundry-control-plane` |
 | Speech Services | `speech-services` | `/kiosk.html?topic=speech-services` |
 | Agent Framework | `agent-framework` | `/kiosk.html?topic=agent-framework` |
 | Other / Not Listed | `other` | `/kiosk.html?topic=other` |

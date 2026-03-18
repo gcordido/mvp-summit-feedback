@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 SAMPLE_TOPICS = [
     {"id": "microsoft-foundry", "name": "Microsoft Foundry"},
     {"id": "foundry-iq", "name": "Foundry IQ"},
-    {"id": "foundry-control-plate", "name": "Foundry Control Plate"},
+    {"id": "foundry-control-plane", "name": "Foundry Control Plane"},
     {"id": "speech-services", "name": "Speech Services"},
     {"id": "agent-framework", "name": "Agent Framework"},
     {"id": "other", "name": "Other / Not Listed"},

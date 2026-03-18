@@ -8,7 +8,7 @@ _client = None
 SAMPLE_TOPICS = [
     {"id": "microsoft-foundry", "name": "Microsoft Foundry", "category": "Platform", "description": "Microsoft Foundry platform and services", "active": True},
     {"id": "foundry-iq", "name": "Foundry IQ", "category": "Platform", "description": "Foundry IQ intelligence and insights", "active": True},
-    {"id": "foundry-control-plate", "name": "Foundry Control Plate", "category": "Platform", "description": "Foundry Control Plate management and orchestration", "active": True},
+    {"id": "foundry-control-plane", "name": "Foundry Control Plane", "category": "Platform", "description": "Foundry Control Plane management and orchestration", "active": True},
     {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities", "active": True},
     {"id": "agent-framework", "name": "Agent Framework", "category": "AI", "description": "Agent Framework for building AI agents", "active": True},
     {"id": "other", "name": "Other / Not Listed", "category": "General", "description": "Feedback on topics not listed above", "active": True},
