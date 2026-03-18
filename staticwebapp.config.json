@@ -3,9 +3,7 @@
     "rewrite": "/index.html",
     "exclude": ["/css/*", "/js/*", "/qr/*", "/api/*"]
   },
-  "routes": [
-    { "route": "/admin/*", "allowedRoles": ["anonymous"] }
-  ],
+  "routes": [],
   "responseOverrides": {
     "401": { "redirect": "/admin/login.html" }
   },
