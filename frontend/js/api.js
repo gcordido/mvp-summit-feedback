@@ -21,8 +21,8 @@ const api = {
     }
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error(err.detail || `Request failed: ${res.status}`);
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || err.detail || `Request failed: ${res.status}`);
     }
 
     return res.json();
@@ -52,8 +52,8 @@ const api = {
     }
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error(err.detail || `Request failed: ${res.status}`);
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || err.detail || `Request failed: ${res.status}`);
     }
 
     return res.json();

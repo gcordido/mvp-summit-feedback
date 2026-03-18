@@ -136,6 +136,11 @@
         }
 
         function getFilterParams() {
+            const parts = getExportParams();
+            return parts ? parts + '&page=' + currentPage : 'page=' + currentPage;
+        }
+
+        function getExportParams() {
             const topic = document.getElementById('topic').value;
             const source = document.getElementById('source').value;
             const search = document.getElementById('search').value.trim();
@@ -143,7 +148,6 @@
             if (topic) parts.push('topic=' + encodeURIComponent(topic));
             if (source) parts.push('source=' + encodeURIComponent(source));
             if (search) parts.push('search=' + encodeURIComponent(search));
-            parts.push('page=' + currentPage);
             return parts.join('&');
         }
 
@@ -319,8 +323,8 @@
 
         // --- Export ---
         async function exportData(format) {
-            const filterParams = getFilterParams();
-            const url = API_BASE + '/admin/export?' + 'format=' + format + '&' + filterParams;
+            const exportParams = getExportParams();
+            const url = API_BASE + '/admin/export?' + 'format=' + format + (exportParams ? '&' + exportParams : '');
 
             try {
                 const res = await fetch(url, {

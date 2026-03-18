@@ -13,7 +13,7 @@
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
-    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://aka.ms https://*.microsoft.com https://*.azureedge.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.microsoft.com https://*.azure.com"
   },
   "platform": {
     "apiRuntime": "python:3.11"

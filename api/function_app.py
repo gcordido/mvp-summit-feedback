@@ -127,8 +127,11 @@ def admin_list_feedback(req: func.HttpRequest) -> func.HttpResponse:
     topic = req.params.get("topic")
     source = req.params.get("source")
     search = req.params.get("search")
-    page = int(req.params.get("page", "1"))
-    page_size = int(req.params.get("page_size", "20"))
+    try:
+        page = int(req.params.get("page", "1"))
+        page_size = int(req.params.get("page_size", "20"))
+    except ValueError:
+        return error_response("Invalid parameter", 400)
 
     result = list_feedback(
         topic_id=topic,
