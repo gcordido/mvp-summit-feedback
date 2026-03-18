@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}MVP Summit Feedback{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>We'd Love to Hear From You</h1>
+    <p>Your feedback helps shape the products you use every day. Select a topic below to share your thoughts.</p>
+</section>
+
+{% for category, topics in grouped_topics.items() %}
+<h2 style="margin-top: 2rem; font-size: 1.125rem; color: var(--color-text-muted);">{{ category }}</h2>
+<div class="topic-grid">
+    {% for topic in topics %}
+    <a href="/submit?topic={{ topic.id }}" class="topic-card">
+        <span class="card-category">{{ topic.category or 'General' }}</span>
+        <h3>{{ topic.name }}</h3>
+        <p>{{ topic.description or '' }}</p>
+        <span class="card-arrow">Share feedback →</span>
+    </a>
+    {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

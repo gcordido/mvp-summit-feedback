@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback Detail — MVP Summit Feedback{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Feedback Detail</h1>
+    <div class="admin-actions">
+        <a href="/admin/" class="btn btn-secondary">&larr; Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="detail-card">
+    <div class="detail-meta">
+        <div>
+            <strong>Topic:</strong> {{ feedback.topic.name if feedback.topic else '—' }}
+        </div>
+        {% if feedback.session_name %}
+        <div>
+            <strong>Session:</strong> {{ feedback.session_name }}
+        </div>
+        {% endif %}
+        <div>
+            <strong>Source:</strong>
+            <span class="badge badge-{{ feedback.source }}">{{ feedback.source | replace('_', ' ') | title }}</span>
+        </div>
+        <div>
+            <strong>Date:</strong> {{ feedback.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') if feedback.created_at else '—' }}
+        </div>
+    </div>
+
+    <div class="detail-content">
+        <h3>Feedback</h3>
+        <p>{{ feedback.content }}</p>
+    </div>
+
+    {% if feedback.submitter_name or feedback.submitter_email %}
+    <div class="detail-submitter">
+        <h3>Submitter</h3>
+        {% if feedback.submitter_name %}
+        <div><strong>Name:</strong> {{ feedback.submitter_name }}</div>
+        {% endif %}
+        {% if feedback.submitter_email %}
+        <div><strong>Email:</strong> {{ feedback.submitter_email }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

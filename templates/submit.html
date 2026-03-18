@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Share Your Feedback — MVP Summit{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2>Share Your Feedback</h2>
+    <p class="form-subtitle">Your thoughts are valuable — tell us what's on your mind.</p>
+
+    <form action="/api/feedback" method="post">
+        <div class="form-group">
+            <label for="topic_id">Topic</label>
+            <select id="topic_id" name="topic_id" required>
+                <option value="" disabled {% if not selected_topic %}selected{% endif %}>Select a topic…</option>
+                {% for t in topics %}
+                <option value="{{ t.id }}" {% if selected_topic == t.id %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="session_name">Which session is this about? <span class="label-optional">(optional)</span></label>
+            <input type="text" id="session_name" name="session_name" placeholder="e.g. Keynote, Breakout Session 3">
+        </div>
+
+        <div class="form-group">
+            <label for="content">What would you like us to know?</label>
+            <textarea id="content" name="content" required placeholder="Share your thoughts, ideas, or suggestions. We read every piece of feedback."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="submitter_name">Your name <span class="label-optional">(optional)</span></label>
+            <input type="text" id="submitter_name" name="submitter_name" placeholder="Jane Doe">
+        </div>
+
+        <div class="form-group">
+            <label for="submitter_email">Your email <span class="label-optional">(optional)</span></label>
+            <input type="email" id="submitter_email" name="submitter_email" placeholder="jane@example.com">
+        </div>
+
+        <input type="hidden" name="source" value="{{ source }}">
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Submit Feedback</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback Dashboard — MVP Summit Feedback{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Feedback Dashboard</h1>
+    <div class="admin-actions">
+        <a href="/admin/export?topic={{ selected_topic or '' }}&source={{ selected_source or '' }}&search={{ search }}" class="btn btn-secondary">Export CSV</a>
+        <a href="/admin/export/json?topic={{ selected_topic or '' }}&source={{ selected_source or '' }}&search={{ search }}" class="btn btn-secondary">Export JSON</a>
+        <a href="/admin/logout" class="btn btn-danger">Logout</a>
+    </div>
+</div>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_count }}</div>
+        <div class="stat-label">Total Feedback</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ today_count }}</div>
+        <div class="stat-label">Today</div>
+    </div>
+    {% for src, count in source_counts.items() %}
+    <div class="stat-card">
+        <div class="stat-value">{{ count }}</div>
+        <div class="stat-label">{{ src | replace('_', ' ') | title }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<form class="admin-filters" method="get" action="/admin/">
+    <div class="filter-group">
+        <label for="topic">Topic</label>
+        <select id="topic" name="topic">
+            <option value="">All Topics</option>
+            {% for t in topics %}
+            <option value="{{ t.id }}" {% if selected_topic == t.id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="source">Source</label>
+        <select id="source" name="source">
+            <option value="">All Sources</option>
+            {% for s in sources %}
+            <option value="{{ s }}" {% if selected_source == s %}selected{% endif %}>{{ s | replace('_', ' ') | title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="search">Search</label>
+        <input type="text" id="search" name="search" value="{{ search }}" placeholder="Keyword search…">
+    </div>
+    <div class="filter-group">
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<p>Showing {{ feedback_items | length }} of {{ filtered_total }} results</p>
+
+<table class="feedback-table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Topic</th>
+            <th>Content</th>
+            <th>Source</th>
+            <th>Submitter</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fb in feedback_items %}
+        <tr onclick="window.location='/admin/feedback/{{ fb.id }}'" style="cursor:pointer">
+            <td>{{ fb.created_at.strftime('%Y-%m-%d %H:%M') if fb.created_at else '' }}</td>
+            <td>{{ fb.topic.name if fb.topic else '' }}</td>
+            <td class="content-preview">{{ fb.content[:120] }}{% if fb.content | length > 120 %}…{% endif %}</td>
+            <td><span class="badge badge-{{ fb.source }}">{{ fb.source | replace('_', ' ') | title }}</span></td>
+            <td>{{ fb.submitter_name or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" style="text-align:center;padding:2rem;">No feedback found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="/admin/?topic={{ selected_topic or '' }}&source={{ selected_source or '' }}&search={{ search }}&page={{ page - 1 }}" class="btn btn-secondary">&laquo; Prev</a>
+    {% endif %}
+
+    {% for p in range(1, total_pages + 1) %}
+        {% if p == page %}
+        <span class="btn btn-primary">{{ p }}</span>
+        {% elif p <= 3 or p > total_pages - 3 or (p >= page - 2 and p <= page + 2) %}
+        <a href="/admin/?topic={{ selected_topic or '' }}&source={{ selected_source or '' }}&search={{ search }}&page={{ p }}" class="btn btn-secondary">{{ p }}</a>
+        {% elif p == 4 or p == total_pages - 3 %}
+        <span>…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if page < total_pages %}
+    <a href="/admin/?topic={{ selected_topic or '' }}&source={{ selected_source or '' }}&search={{ search }}&page={{ page + 1 }}" class="btn btn-secondary">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

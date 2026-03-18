@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Thank You — MVP Summit Feedback{% endblock %}
+
+{% block content %}
+<section class="thank-you">
+    <div class="check-icon">✅</div>
+    <h1>Thank You!</h1>
+    <p>Your feedback has been received and will be shared with the product team. We truly appreciate you taking the time.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/submit" class="btn btn-primary">Submit More Feedback</a>
+        <a href="/" class="btn btn-secondary">Back to Topics</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Kiosk — MVP Summit Feedback{% endblock %}
+
+{% block body_class %}kiosk-mode{% endblock %}
+
+{% block content %}
+{% if topic %}
+<div class="kiosk-container">
+    <div class="kiosk-card">
+        <h1>Share Your Feedback</h1>
+        <p class="kiosk-subtitle">About: {{ topic.name }}</p>
+
+        <form id="kiosk-form" data-topic-slug="{{ topic.id }}">
+            <div class="form-group">
+                <textarea
+                    id="kiosk-content"
+                    name="content"
+                    rows="6"
+                    placeholder="Tap here and start typing your thoughts..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="label-optional">Your name (optional)</label>
+                <input type="text" id="kiosk-name" name="submitter_name" placeholder="Anonymous is fine!">
+            </div>
+
+            <button type="submit" class="btn btn-success btn-block btn-lg">Submit Feedback</button>
+        </form>
+    </div>
+
+    <div id="success-overlay" class="success-overlay" style="display: none;">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h2>Thank you!</h2>
+            <p>Your feedback has been submitted successfully.</p>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="kiosk-container">
+    <div class="kiosk-card">
+        <h1>Topic Not Found</h1>
+        <p>The requested feedback topic could not be found.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if topic %}
+<script src="/static/js/kiosk.js"></script>
+{% endif %}
+{% endblock %}
