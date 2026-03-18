@@ -32,8 +32,6 @@ class Feedback(Base):
     id = Column(String, primary_key=True, default=generate_uuid)
     topic_id = Column(String, ForeignKey("topics.id"), nullable=False)
     content = Column(Text, nullable=False)
-    submitter_name = Column(String(200), nullable=True)
-    submitter_email = Column(String(200), nullable=True)
     source = Column(String(20), default="online")  # online, qr_code, kiosk, voice
     session_name = Column(String(300), nullable=True)
     created_at = Column(DateTime, default=utcnow)

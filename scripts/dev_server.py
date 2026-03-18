@@ -168,8 +168,6 @@ class DevHandler(SimpleHTTPRequestHandler):
             "id": str(uuid.uuid4()),
             "topic_id": topic_id,
             "content": content,
-            "submitter_name": body.get("submitter_name"),
-            "submitter_email": body.get("submitter_email"),
             "source": body.get("source", "online"),
             "session_name": body.get("session_name"),
             "created_at": datetime.now(timezone.utc).isoformat(),
@@ -248,7 +246,7 @@ class DevHandler(SimpleHTTPRequestHandler):
         fmt = params.get("format", ["csv"])[0]
         topic_map = {t["id"]: t["name"] for t in TOPICS}
         if fmt == "json":
-            cleaned = [{"id": f["id"], "topic": topic_map.get(f["topic_id"], ""), "content": f["content"], "source": f["source"], "submitter_name": f.get("submitter_name"), "created_at": f["created_at"]} for f in items]
+            cleaned = [{"id": f["id"], "topic": topic_map.get(f["topic_id"], ""), "content": f["content"], "source": f["source"], "session_name": f.get("session_name"), "created_at": f["created_at"]} for f in items]
             body = json.dumps(cleaned, indent=2).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -259,9 +257,9 @@ class DevHandler(SimpleHTTPRequestHandler):
         else:
             output = io.StringIO()
             writer = csv.writer(output)
-            writer.writerow(["ID", "Topic", "Content", "Source", "Submitter", "Date"])
+            writer.writerow(["ID", "Topic", "Content", "Source", "Session", "Date"])
             for f in items:
-                writer.writerow([f["id"], topic_map.get(f["topic_id"], ""), f["content"], f["source"], f.get("submitter_name", ""), f["created_at"]])
+                writer.writerow([f["id"], topic_map.get(f["topic_id"], ""), f["content"], f["source"], f.get("session_name", ""), f["created_at"]])
             body = output.getvalue().encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/csv")

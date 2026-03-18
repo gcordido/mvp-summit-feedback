@@ -94,8 +94,6 @@ def create_feedback(data: dict):
         "id": str(uuid.uuid4()),
         "topic_id": data["topic_id"],
         "content": data["content"],
-        "submitter_name": data.get("submitter_name"),
-        "submitter_email": data.get("submitter_email"),
         "source": data.get("source", "online"),
         "session_name": data.get("session_name"),
         "created_at": datetime.now(timezone.utc).isoformat(),

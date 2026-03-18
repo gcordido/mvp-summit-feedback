@@ -90,8 +90,6 @@ def submit_feedback(req: func.HttpRequest) -> func.HttpResponse:
     doc = create_feedback({
         "topic_id": topic_id,
         "content": content,
-        "submitter_name": body.get("submitter_name"),
-        "submitter_email": body.get("submitter_email"),
         "source": body.get("source", "online"),
         "session_name": body.get("session_name"),
     })
@@ -203,8 +201,6 @@ def admin_export(req: func.HttpRequest) -> func.HttpResponse:
                 "topic": it.get("topic_name"),
                 "content": it.get("content"),
                 "source": it.get("source"),
-                "submitter_name": it.get("submitter_name"),
-                "submitter_email": it.get("submitter_email"),
                 "session_name": it.get("session_name"),
                 "created_at": it.get("created_at"),
             }
@@ -219,15 +215,13 @@ def admin_export(req: func.HttpRequest) -> func.HttpResponse:
     # CSV export
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "Topic", "Content", "Source", "Submitter Name", "Submitter Email", "Session", "Date"])
+    writer.writerow(["ID", "Topic", "Content", "Source", "Session", "Date"])
     for it in items:
         writer.writerow([
             it.get("id"),
             it.get("topic_name"),
             it.get("content"),
             it.get("source"),
-            it.get("submitter_name", ""),
-            it.get("submitter_email", ""),
             it.get("session_name", ""),
             it.get("created_at"),
         ])

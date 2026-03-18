@@ -44,8 +44,6 @@ def submit_form(
 def create_feedback(
     topic_id: str = Form(...),
     content: str = Form(...),
-    submitter_name: Optional[str] = Form(None),
-    submitter_email: Optional[str] = Form(None),
     source: str = Form("online"),
     session_name: Optional[str] = Form(None),
     db: Session = Depends(get_db),
@@ -53,8 +51,6 @@ def create_feedback(
     feedback = Feedback(
         topic_id=topic_id,
         content=content,
-        submitter_name=submitter_name or None,
-        submitter_email=submitter_email or None,
         source=source,
         session_name=session_name or None,
     )

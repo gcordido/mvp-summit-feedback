@@ -34,16 +34,5 @@
         <p>{{ feedback.content }}</p>
     </div>
 
-    {% if feedback.submitter_name or feedback.submitter_email %}
-    <div class="detail-submitter">
-        <h3>Submitter</h3>
-        {% if feedback.submitter_name %}
-        <div><strong>Name:</strong> {{ feedback.submitter_name }}</div>
-        {% endif %}
-        {% if feedback.submitter_email %}
-        <div><strong>Email:</strong> {{ feedback.submitter_email }}</div>
-        {% endif %}
-    </div>
-    {% endif %}
 </div>
 {% endblock %}

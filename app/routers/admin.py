@@ -200,7 +200,7 @@ async def export_csv(
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Date", "Topic", "Content", "Source", "Submitter Name", "Submitter Email", "Session"])
+    writer.writerow(["Date", "Topic", "Content", "Source", "Session"])
 
     for fb in items:
         writer.writerow([
@@ -208,8 +208,6 @@ async def export_csv(
             fb.topic.name if fb.topic else "",
             fb.content,
             fb.source,
-            fb.submitter_name or "",
-            fb.submitter_email or "",
             fb.session_name or "",
         ])
 
@@ -249,8 +247,6 @@ async def export_json(
             "topic": fb.topic.name if fb.topic else None,
             "content": fb.content,
             "source": fb.source,
-            "submitter_name": fb.submitter_name,
-            "submitter_email": fb.submitter_email,
             "session_name": fb.session_name,
         }
         for fb in items

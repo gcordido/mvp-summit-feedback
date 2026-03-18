@@ -66,7 +66,6 @@
             <th>Topic</th>
             <th>Content</th>
             <th>Source</th>
-            <th>Submitter</th>
         </tr>
     </thead>
     <tbody>
@@ -76,11 +75,10 @@
             <td>{{ fb.topic.name if fb.topic else '' }}</td>
             <td class="content-preview">{{ fb.content[:120] }}{% if fb.content | length > 120 %}…{% endif %}</td>
             <td><span class="badge badge-{{ fb.source }}">{{ fb.source | replace('_', ' ') | title }}</span></td>
-            <td>{{ fb.submitter_name or '—' }}</td>
         </tr>
         {% else %}
         <tr>
-            <td colspan="5" style="text-align:center;padding:2rem;">No feedback found.</td>
+            <td colspan="4" style="text-align:center;padding:2rem;">No feedback found.</td>
         </tr>
         {% endfor %}
     </tbody>

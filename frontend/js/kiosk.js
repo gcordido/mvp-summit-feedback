@@ -37,10 +37,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                 '<div class="form-group">' +
                     '<textarea id="kiosk-content" name="content" rows="6" placeholder="Tap here and start typing your thoughts..." required></textarea>' +
                 '</div>' +
-                '<div class="form-group">' +
-                    '<label class="label-optional">Your name (optional)</label>' +
-                    '<input type="text" id="kiosk-name" name="submitter_name" placeholder="Anonymous is fine!">' +
-                '</div>' +
                 '<button type="submit" class="btn btn-success btn-block btn-lg">Submit Feedback</button>' +
             '</form>' +
         '</div>' +
@@ -55,7 +51,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     const form = document.getElementById("kiosk-form");
     const overlay = document.getElementById("success-overlay");
     const contentField = document.getElementById("kiosk-content");
-    const nameField = document.getElementById("kiosk-name");
 
     form.addEventListener("submit", async function (e) {
         e.preventDefault();
@@ -68,9 +63,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             content: content,
             source: "kiosk",
         };
-        if (nameField.value.trim()) {
-            body.submitter_name = nameField.value.trim();
-        }
 
         try {
             await api.post("/feedback", body);
@@ -79,7 +71,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             setTimeout(function () {
                 overlay.style.display = "none";
                 contentField.value = "";
-                nameField.value = "";
                 contentField.focus();
             }, 5000);
         } catch (err) {

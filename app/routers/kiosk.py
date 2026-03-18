@@ -34,7 +34,6 @@ def kiosk_page(
 def kiosk_submit(
     topic_slug: str,
     content: str = Form(...),
-    submitter_name: Optional[str] = Form(None),
     db: Session = Depends(get_db),
 ):
     topic = db.query(Topic).filter(Topic.id == topic_slug).first()
@@ -44,7 +43,6 @@ def kiosk_submit(
     feedback = Feedback(
         topic_id=topic.id,
         content=content,
-        submitter_name=submitter_name or None,
         source="kiosk",
     )
     db.add(feedback)

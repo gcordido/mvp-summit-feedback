@@ -27,7 +27,6 @@
         }
         .detail-modal .detail-meta > div { margin-bottom: 0.5rem; }
         .detail-modal .detail-content { margin-top: 1.5rem; }
-        .detail-modal .detail-submitter { margin-top: 1.5rem; }
         .detail-close {
             float: right;
             background: none;
@@ -95,11 +94,10 @@
                     <th>Topic</th>
                     <th>Content</th>
                     <th>Source</th>
-                    <th>Submitter</th>
                 </tr>
             </thead>
             <tbody id="feedback-body">
-                <tr><td colspan="5" style="text-align:center;padding:2rem;">Loading…</td></tr>
+                <tr><td colspan="4" style="text-align:center;padding:2rem;">Loading…</td></tr>
             </tbody>
         </table>
 
@@ -187,7 +185,7 @@
                 // Table body
                 const tbody = document.getElementById('feedback-body');
                 if (items.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;">No feedback found.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;">No feedback found.</td></tr>';
                 } else {
                     tbody.innerHTML = items.map(function (fb) {
                         const date = fb.created_at ? fb.created_at.replace('T', ' ').substring(0, 16) : '';
@@ -199,7 +197,6 @@
                             '<td>' + esc(topicName) + '</td>' +
                             '<td class="content-preview">' + esc(preview) + '</td>' +
                             '<td><span class="badge badge-' + esc(source) + '">' + esc(formatSource(source)) + '</span></td>' +
-                            '<td>' + esc(fb.submitter_name || '—') + '</td>' +
                             '</tr>';
                     }).join('');
                 }
@@ -216,7 +213,7 @@
             } catch (err) {
                 console.error('Failed to load feedback:', err);
                 document.getElementById('feedback-body').innerHTML =
-                    '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--color-error);">Failed to load feedback.</td></tr>';
+                    '<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--color-error);">Failed to load feedback.</td></tr>';
             }
         }
 
@@ -299,13 +296,6 @@
                 html += '<div><strong>Date:</strong> ' + esc(date) + '</div>';
                 html += '</div>';
                 html += '<div class="detail-content"><h3>Feedback</h3><p>' + esc(fb.content || '') + '</p></div>';
-
-                if (fb.submitter_name || fb.submitter_email) {
-                    html += '<div class="detail-submitter"><h3>Submitter</h3>';
-                    if (fb.submitter_name) html += '<div><strong>Name:</strong> ' + esc(fb.submitter_name) + '</div>';
-                    if (fb.submitter_email) html += '<div><strong>Email:</strong> ' + esc(fb.submitter_email) + '</div>';
-                    html += '</div>';
-                }
 
                 html += '</div></div>';
                 container.innerHTML = html;
