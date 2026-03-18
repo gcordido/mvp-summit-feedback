@@ -21,11 +21,15 @@ ADMIN_USERNAME = "admin"
 ADMIN_PASSWORD = "change-me"
 
 TOPICS = [
-    {"id": "microsoft-foundry", "name": "Microsoft Foundry", "category": "Platform", "description": "Microsoft Foundry platform and services", "active": True},
-    {"id": "foundry-iq", "name": "Foundry IQ", "category": "Platform", "description": "Foundry IQ intelligence and insights", "active": True},
-    {"id": "foundry-control-plane", "name": "Foundry Control Plane", "category": "Platform", "description": "Foundry Control Plane management and orchestration", "active": True},
-    {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities", "active": True},
+    {"id": "foundry-agents", "name": "Foundry Agents", "category": "Foundry", "description": "Foundry Agents capabilities and experiences", "active": True},
+    {"id": "observability", "name": "Observability", "category": "Foundry", "description": "Observability, monitoring, and diagnostics", "active": True},
+    {"id": "foundry-models", "name": "Foundry Models", "category": "Foundry", "description": "Foundry Models catalog and model management", "active": True},
+    {"id": "foundry-control-plane", "name": "Foundry Control Plane", "category": "Foundry", "description": "Foundry Control Plane management and orchestration", "active": True},
+    {"id": "foundry-local", "name": "Foundry Local", "category": "Foundry", "description": "Foundry Local development and on-device experiences", "active": True},
+    {"id": "foundry-iq", "name": "Foundry IQ", "category": "Foundry", "description": "Foundry IQ intelligence and insights", "active": True},
     {"id": "agent-framework", "name": "Agent Framework", "category": "AI", "description": "Agent Framework for building AI agents", "active": True},
+    {"id": "foundry-sdk-api", "name": "Foundry SDK/API", "category": "Foundry", "description": "Foundry SDK and API development experience", "active": True},
+    {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities", "active": True},
     {"id": "other", "name": "Other / Not Listed", "category": "General", "description": "Feedback on topics not listed above", "active": True},
 ]
 

@@ -5,11 +5,15 @@ import os
 
 
 SAMPLE_TOPICS = [
-    {"id": "microsoft-foundry", "name": "Microsoft Foundry", "category": "Platform", "description": "Microsoft Foundry platform and services"},
-    {"id": "foundry-iq", "name": "Foundry IQ", "category": "Platform", "description": "Foundry IQ intelligence and insights"},
-    {"id": "foundry-control-plane", "name": "Foundry Control Plane", "category": "Platform", "description": "Foundry Control Plane management and orchestration"},
-    {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities"},
+    {"id": "foundry-agents", "name": "Foundry Agents", "category": "Foundry", "description": "Foundry Agents capabilities and experiences"},
+    {"id": "observability", "name": "Observability", "category": "Foundry", "description": "Observability, monitoring, and diagnostics"},
+    {"id": "foundry-models", "name": "Foundry Models", "category": "Foundry", "description": "Foundry Models catalog and model management"},
+    {"id": "foundry-control-plane", "name": "Foundry Control Plane", "category": "Foundry", "description": "Foundry Control Plane management and orchestration"},
+    {"id": "foundry-local", "name": "Foundry Local", "category": "Foundry", "description": "Foundry Local development and on-device experiences"},
+    {"id": "foundry-iq", "name": "Foundry IQ", "category": "Foundry", "description": "Foundry IQ intelligence and insights"},
     {"id": "agent-framework", "name": "Agent Framework", "category": "AI", "description": "Agent Framework for building AI agents"},
+    {"id": "foundry-sdk-api", "name": "Foundry SDK/API", "category": "Foundry", "description": "Foundry SDK and API development experience"},
+    {"id": "speech-services", "name": "Speech Services", "category": "AI", "description": "Azure Speech Services and voice capabilities"},
     {"id": "other", "name": "Other / Not Listed", "category": "General", "description": "Feedback on topics not listed above"},
 ]
 

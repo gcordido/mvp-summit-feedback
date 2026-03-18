@@ -16,11 +16,15 @@ import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
 SAMPLE_TOPICS = [
-    {"id": "microsoft-foundry", "name": "Microsoft Foundry"},
-    {"id": "foundry-iq", "name": "Foundry IQ"},
+    {"id": "foundry-agents", "name": "Foundry Agents"},
+    {"id": "observability", "name": "Observability"},
+    {"id": "foundry-models", "name": "Foundry Models"},
     {"id": "foundry-control-plane", "name": "Foundry Control Plane"},
-    {"id": "speech-services", "name": "Speech Services"},
+    {"id": "foundry-local", "name": "Foundry Local"},
+    {"id": "foundry-iq", "name": "Foundry IQ"},
     {"id": "agent-framework", "name": "Agent Framework"},
+    {"id": "foundry-sdk-api", "name": "Foundry SDK/API"},
+    {"id": "speech-services", "name": "Speech Services"},
     {"id": "other", "name": "Other / Not Listed"},
 ]
 

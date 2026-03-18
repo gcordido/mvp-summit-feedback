@@ -124,11 +124,15 @@ Use these slugs as the `?topic=` parameter for submit and kiosk URLs.
 
 | Topic | Slug | Example Kiosk URL |
 |-------|------|-------------------|
-| Microsoft Foundry | `microsoft-foundry` | `/kiosk.html?topic=microsoft-foundry` |
-| Foundry IQ | `foundry-iq` | `/kiosk.html?topic=foundry-iq` |
+| Foundry Agents | `foundry-agents` | `/kiosk.html?topic=foundry-agents` |
+| Observability | `observability` | `/kiosk.html?topic=observability` |
+| Foundry Models | `foundry-models` | `/kiosk.html?topic=foundry-models` |
 | Foundry Control Plane | `foundry-control-plane` | `/kiosk.html?topic=foundry-control-plane` |
-| Speech Services | `speech-services` | `/kiosk.html?topic=speech-services` |
+| Foundry Local | `foundry-local` | `/kiosk.html?topic=foundry-local` |
+| Foundry IQ | `foundry-iq` | `/kiosk.html?topic=foundry-iq` |
 | Agent Framework | `agent-framework` | `/kiosk.html?topic=agent-framework` |
+| Foundry SDK/API | `foundry-sdk-api` | `/kiosk.html?topic=foundry-sdk-api` |
+| Speech Services | `speech-services` | `/kiosk.html?topic=speech-services` |
 | Other / Not Listed | `other` | `/kiosk.html?topic=other` |
 
 > **Tip:** Replace `/kiosk.html` with `/submit.html` for the standard feedback form. These same slugs are used for QR code generation.
