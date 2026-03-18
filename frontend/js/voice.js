@@ -47,78 +47,96 @@ document.addEventListener("DOMContentLoaded", async function () {
     let isRecording = false;
     let shouldBeRecording = false;
     let finalTranscript = "";
+    let restartTimer = null;
+    let restartCount = 0;
+    var MAX_RESTARTS = 10;
 
-    function createRecognition() {
-        const rec = new SpeechRecognition();
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.lang = "en-US";
+    function startRecognition() {
+        if (!shouldBeRecording) return;
+        try {
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = "en-US";
+            recognition.onstart = onRecStart;
+            recognition.onresult = onRecResult;
+            recognition.onerror = onRecError;
+            recognition.onend = onRecEnd;
+            recognition.start();
+        } catch (e) {
+            console.error("Failed to start recognition:", e);
+            stopEverything("Could not start recording. Please try again.");
+        }
+    }
 
-        rec.onstart = function () {
-            isRecording = true;
-            recordBtn.classList.add("recording");
-            statusText.textContent = "Listening...";
-        };
+    function stopEverything(msg) {
+        shouldBeRecording = false;
+        isRecording = false;
+        clearTimeout(restartTimer);
+        recordBtn.classList.remove("recording");
+        statusText.textContent = msg || "Tap to start recording";
+    }
 
-        rec.onresult = function (event) {
-            let interimTranscript = "";
+    function scheduleRestart() {
+        if (!shouldBeRecording) return;
+        restartCount++;
+        if (restartCount > MAX_RESTARTS) {
+            stopEverything(finalTranscript.trim()
+                ? "Recording stopped — tap to restart"
+                : "Tap to start recording");
+            return;
+        }
+        // Keep the visual recording state while we restart
+        recordBtn.classList.add("recording");
+        statusText.textContent = "Listening...";
+        restartTimer = setTimeout(startRecognition, 300);
+    }
 
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                const transcript = event.results[i][0].transcript;
-                if (event.results[i].isFinal) {
-                    finalTranscript += transcript + " ";
-                } else {
-                    interimTranscript += transcript;
-                }
-            }
+    function onRecStart() {
+        isRecording = true;
+        restartCount = 0;
+        recordBtn.classList.add("recording");
+        statusText.textContent = "Listening...";
+    }
 
-            transcriptBox.textContent = finalTranscript + interimTranscript;
-            contentInput.value = (finalTranscript + interimTranscript).trim();
-            submitBtn.disabled = !contentInput.value;
-        };
+    function onRecResult(event) {
+        restartCount = 0;
+        var interimTranscript = "";
 
-        rec.onerror = function (event) {
-            console.error("Speech recognition error:", event.error);
-
-            if (event.error === "no-speech") {
-                // Don't stop — just let onend auto-restart
-                return;
-            } else if (event.error === "audio-capture") {
-                statusText.textContent = "No microphone found. Please check your device.";
-                shouldBeRecording = false;
-            } else if (event.error === "not-allowed") {
-                statusText.textContent = "Microphone access denied. Please allow microphone access and try again.";
-                shouldBeRecording = false;
-            } else if (event.error === "aborted") {
-                return;
+        for (var i = event.resultIndex; i < event.results.length; i++) {
+            var transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript + " ";
             } else {
-                statusText.textContent = "Error occurred. Tap to try again.";
-                shouldBeRecording = false;
+                interimTranscript += transcript;
             }
+        }
 
-            isRecording = false;
-            recordBtn.classList.remove("recording");
-        };
+        transcriptBox.textContent = finalTranscript + interimTranscript;
+        contentInput.value = (finalTranscript + interimTranscript).trim();
+        submitBtn.disabled = !contentInput.value;
+    }
 
-        rec.onend = function () {
-            isRecording = false;
+    function onRecError(event) {
+        console.warn("Speech recognition error:", event.error);
+        // These are recoverable — let onend restart
+        if (event.error === "no-speech" || event.error === "aborted") {
+            return;
+        }
+        if (event.error === "audio-capture") {
+            stopEverything("No microphone found. Please check your device.");
+        } else if (event.error === "not-allowed") {
+            stopEverything("Microphone access denied. Please allow microphone access in your browser settings.");
+        } else {
+            stopEverything("Error: " + event.error + ". Tap to try again.");
+        }
+    }
 
-            // Auto-restart if the user hasn't pressed stop
-            if (shouldBeRecording) {
-                try {
-                    recognition = createRecognition();
-                    recognition.start();
-                } catch (e) {
-                    console.error("Failed to restart recognition:", e);
-                    shouldBeRecording = false;
-                    recordBtn.classList.remove("recording");
-                    statusText.textContent = finalTranscript.trim()
-                        ? "Recording stopped"
-                        : "Tap to start recording";
-                }
-                return;
-            }
-
+    function onRecEnd() {
+        isRecording = false;
+        if (shouldBeRecording) {
+            scheduleRestart();
+        } else {
             recordBtn.classList.remove("recording");
             if (finalTranscript.trim()) {
                 statusText.textContent = "Recording stopped";
@@ -127,30 +145,23 @@ document.addEventListener("DOMContentLoaded", async function () {
             } else {
                 statusText.textContent = "Tap to start recording";
             }
-        };
-
-        return rec;
+        }
     }
 
     recordBtn.addEventListener("click", function () {
         if (shouldBeRecording) {
             shouldBeRecording = false;
+            clearTimeout(restartTimer);
             if (recognition) {
                 try { recognition.stop(); } catch (e) { /* ignore */ }
             }
         } else {
             finalTranscript = "";
+            restartCount = 0;
             transcriptBox.classList.remove("empty");
             transcriptBox.textContent = "";
             shouldBeRecording = true;
-            recognition = createRecognition();
-            try {
-                recognition.start();
-            } catch (e) {
-                console.error("Failed to start recognition:", e);
-                shouldBeRecording = false;
-                statusText.textContent = "Could not start recording. Please try again.";
-            }
+            startRecognition();
         }
     });
 
