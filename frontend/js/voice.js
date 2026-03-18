@@ -123,13 +123,32 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (event.error === "no-speech" || event.error === "aborted") {
             return;
         }
-        if (event.error === "audio-capture") {
+        if (event.error === "network") {
+            stopEverything("Network error — Chrome requires an internet connection for voice recognition. Please check your connection and try again.");
+            showFallbackTextarea();
+        } else if (event.error === "audio-capture") {
             stopEverything("No microphone found. Please check your device.");
         } else if (event.error === "not-allowed") {
             stopEverything("Microphone access denied. Please allow microphone access in your browser settings.");
         } else {
             stopEverything("Error: " + event.error + ". Tap to try again.");
         }
+    }
+
+    function showFallbackTextarea() {
+        if (document.getElementById("transcript-fallback")) return;
+        var fallback = document.createElement("textarea");
+        fallback.id = "transcript-fallback";
+        fallback.rows = 5;
+        fallback.placeholder = "Type your feedback here instead...";
+        fallback.className = "transcript-box";
+        fallback.style.marginTop = "1rem";
+        fallback.addEventListener("input", function () {
+            var text = fallback.value.trim();
+            contentInput.value = text;
+            submitBtn.disabled = !text;
+        });
+        transcriptBox.parentNode.insertBefore(fallback, transcriptBox.nextSibling);
     }
 
     function onRecEnd() {
