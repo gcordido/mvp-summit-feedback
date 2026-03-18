@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voice Feedback — MVP Summit Feedback</title>
     <link rel="stylesheet" href="/css/style.css">
+    <script src="https://aka.ms/csspeech/jsbrowserpackageraw"></script>
 </head>
 <body>
     <header class="site-header">
@@ -24,6 +25,8 @@
             <div id="voice-success" class="alert alert-success" style="display:none;">
                 ✅ Your voice feedback has been submitted successfully. Thank you!
             </div>
+
+            <div id="voice-error" class="alert alert-error" style="display:none;"></div>
 
             <form id="voice-form">
                 <div class="form-group">

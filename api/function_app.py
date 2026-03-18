@@ -2,6 +2,7 @@ import azure.functions as func
 import json
 import csv
 import io
+import os
 import logging
 
 from cosmos import list_topics, get_topic, create_feedback, get_feedback, list_feedback, get_feedback_stats, export_feedback, seed_topics
@@ -36,6 +37,25 @@ def require_admin(req):
 
 
 # ── Public Endpoints ──────────────────────────────────────────
+
+
+@app.route(route="speech-token", methods=["GET"])
+def get_speech_token(req: func.HttpRequest) -> func.HttpResponse:
+    speech_key = os.environ.get("SPEECH_KEY")
+    speech_region = os.environ.get("SPEECH_REGION")
+    if not speech_key or not speech_region:
+        return error_response("Speech services not configured", 503)
+
+    import requests
+    token_url = f"https://{speech_region}.api.cognitive.microsoft.com/sts/v1.0/issueToken"
+    headers = {"Ocp-Apim-Subscription-Key": speech_key}
+    try:
+        resp = requests.post(token_url, headers=headers, timeout=5)
+        resp.raise_for_status()
+        return json_response({"token": resp.text, "region": speech_region})
+    except Exception as e:
+        logging.error(f"Failed to get speech token: {e}")
+        return error_response("Failed to get speech token", 500)
 
 
 @app.route(route="topics", methods=["GET"])

@@ -87,6 +87,8 @@ class DevHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/topics":
             self._json_response(TOPICS)
+        elif path == "/api/speech-token":
+            self._handle_speech_token()
         elif path == "/api/admin/feedback":
             self._handle_admin_list_feedback(params)
         elif path.startswith("/api/admin/feedback/"):
@@ -138,6 +140,23 @@ class DevHandler(SimpleHTTPRequestHandler):
             self._json_response({"error": "Unauthorized"}, 401)
             return False
         return True
+
+    def _handle_speech_token(self):
+        speech_key = os.environ.get("SPEECH_KEY")
+        speech_region = os.environ.get("SPEECH_REGION")
+        if not speech_key or not speech_region:
+            self._json_response({"error": "Speech services not configured. Set SPEECH_KEY and SPEECH_REGION env vars."}, 503)
+            return
+        import urllib.request
+        url = f"https://{speech_region}.api.cognitive.microsoft.com/sts/v1.0/issueToken"
+        req = urllib.request.Request(url, data=b"", headers={"Ocp-Apim-Subscription-Key": speech_key}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                token = resp.read().decode()
+            self._json_response({"token": token, "region": speech_region})
+        except Exception as e:
+            print(f"  Speech token error: {e}")
+            self._json_response({"error": "Failed to get speech token"}, 500)
 
     def _handle_submit_feedback(self, body):
         content = (body.get("content") or "").strip()
