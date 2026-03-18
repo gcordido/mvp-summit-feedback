@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiosk — MVP Summit Feedback</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body.kiosk-mode .kiosk-picker {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .kiosk-picker h1 {
+            text-align: center;
+            font-size: 2.25rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .kiosk-picker .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.75);
+            font-size: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+        .kiosk-topic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+        .kiosk-topic-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            background: var(--color-surface);
+            border: none;
+            border-radius: 1rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--color-text);
+            text-decoration: none;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.2s ease;
+            min-height: 110px;
+            cursor: pointer;
+        }
+        .kiosk-topic-btn:hover,
+        .kiosk-topic-btn:active {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+            background: var(--color-primary);
+            color: white;
+        }
+        @media (max-width: 600px) {
+            .kiosk-topic-grid {
+                grid-template-columns: 1fr;
+            }
+            .kiosk-topic-btn {
+                font-size: 1.125rem;
+                padding: 1.5rem 1rem;
+                min-height: 80px;
+            }
+        }
+    </style>
+</head>
+<body class="kiosk-mode">
+    <div class="kiosk-picker">
+        <h1>Share Your Feedback</h1>
+        <p class="subtitle">Tap a topic to get started</p>
+        <div class="kiosk-topic-grid" id="topic-buttons">
+            <p style="text-align:center;color:rgba(255,255,255,0.6);grid-column:1/-1;">Loading topics…</p>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+    (async function () {
+        const container = document.getElementById('topic-buttons');
+        try {
+            const topics = await api.get('/topics');
+            container.innerHTML = topics.map(function (t) {
+                return '<a class="kiosk-topic-btn" href="/kiosk.html?topic=' +
+                    encodeURIComponent(t.id) + '">' +
+                    esc(t.name) + '</a>';
+            }).join('');
+        } catch (err) {
+            container.innerHTML = '<p style="text-align:center;color:#f87171;grid-column:1/-1;">Could not load topics.</p>';
+        }
+    })();
+
+    function esc(str) {
+        var el = document.createElement('span');
+        el.textContent = str;
+        return el.innerHTML;
+    }
+    </script>
+</body>
+</html>
