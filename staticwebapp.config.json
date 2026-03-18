@@ -4,8 +4,7 @@
     "exclude": ["/css/*", "/js/*", "/qr/*", "/api/*"]
   },
   "routes": [
-    { "route": "/admin/*", "allowedRoles": ["anonymous"] },
-    { "route": "/api/admin/*", "methods": ["GET", "POST"], "allowedRoles": ["anonymous"] }
+    { "route": "/admin/*", "allowedRoles": ["anonymous"] }
   ],
   "responseOverrides": {
     "401": { "redirect": "/admin/login.html" }

@@ -89,11 +89,11 @@ class DevHandler(SimpleHTTPRequestHandler):
             self._json_response(TOPICS)
         elif path == "/api/speech-token":
             self._handle_speech_token()
-        elif path == "/api/admin/feedback":
+        elif path == "/api/admin-feedback":
             self._handle_admin_list_feedback(params)
-        elif path.startswith("/api/admin/feedback/"):
+        elif path == "/api/admin-feedback-detail":
             self._handle_admin_get_feedback(path, params)
-        elif path == "/api/admin/export":
+        elif path == "/api/admin-export":
             self._handle_admin_export(params)
         else:
             super().do_GET()
@@ -105,7 +105,7 @@ class DevHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/feedback":
             self._handle_submit_feedback(body)
-        elif path == "/api/admin/login":
+        elif path == "/api/admin-login":
             self._handle_admin_login(body)
         else:
             self._json_response({"error": "Not found"}, 404)
@@ -224,7 +224,10 @@ class DevHandler(SimpleHTTPRequestHandler):
     def _handle_admin_get_feedback(self, path, params):
         if not self._check_admin():
             return
-        feedback_id = path.split("/")[-1]
+        feedback_id = params.get("id", [None])[0]
+        if not feedback_id:
+            self._json_response({"error": "id parameter required"}, 400)
+            return
         item = next((f for f in FEEDBACK_STORE if f["id"] == feedback_id), None)
         if not item:
             self._json_response({"error": "Not found"}, 404)

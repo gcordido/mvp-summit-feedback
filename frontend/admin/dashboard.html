@@ -169,7 +169,7 @@
         // --- Load feedback table ---
         async function loadFeedback() {
             try {
-                const data = await api.get('/admin/feedback?' + getFilterParams(), true);
+                const data = await api.get('/admin-feedback?' + getFilterParams(), true);
                 const items = data.items || [];
                 const total = data.total || 0;
                 const pageSize = data.page_size || 20;
@@ -278,7 +278,7 @@
             const container = document.getElementById('detail-container');
             try {
                 const params = topicId ? '?topic_id=' + encodeURIComponent(topicId) : '';
-                const fb = await api.get('/admin/feedback/' + encodeURIComponent(id) + params, true);
+                const fb = await api.get('/admin-feedback-detail?id=' + encodeURIComponent(id) + (topicId ? '&topic_id=' + encodeURIComponent(topicId) : ''), true);
 
                 const topicName = fb.topic_name || topicsMap[fb.topic_id] || '—';
                 const date = fb.created_at ? fb.created_at.replace('T', ' ') : '—';
@@ -314,7 +314,7 @@
         // --- Export ---
         async function exportData(format) {
             const exportParams = getExportParams();
-            const url = API_BASE + '/admin/export?' + 'format=' + format + (exportParams ? '&' + exportParams : '');
+            const url = API_BASE + '/admin-export?' + 'format=' + format + (exportParams ? '&' + exportParams : '');
 
             try {
                 const res = await fetch(url, {
