@@ -55,7 +55,7 @@
         const password = document.getElementById('password').value;
 
         try {
-            const data = await api.post('/admin-login', { username, password });
+            const data = await api.post('/mgmt-login', { username, password });
             api.setToken(data.token);
             window.location.href = '/admin/dashboard.html';
         } catch (err) {

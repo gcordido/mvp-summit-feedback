@@ -99,7 +99,7 @@ def submit_feedback(req: func.HttpRequest) -> func.HttpResponse:
 # ── Admin Endpoints ───────────────────────────────────────────
 
 
-@app.route(route="admin-login", methods=["POST"])
+@app.route(route="mgmt-login", methods=["POST"])
 def admin_login(req: func.HttpRequest) -> func.HttpResponse:
     try:
         body = req.get_json()
@@ -116,7 +116,7 @@ def admin_login(req: func.HttpRequest) -> func.HttpResponse:
     return json_response({"token": token})
 
 
-@app.route(route="admin-feedback", methods=["GET"])
+@app.route(route="mgmt-feedback", methods=["GET"])
 def admin_list_feedback(req: func.HttpRequest) -> func.HttpResponse:
     admin, err = require_admin(req)
     if err:
@@ -155,7 +155,7 @@ def admin_list_feedback(req: func.HttpRequest) -> func.HttpResponse:
     })
 
 
-@app.route(route="admin-feedback-detail", methods=["GET"])
+@app.route(route="mgmt-feedback-detail", methods=["GET"])
 def admin_get_feedback(req: func.HttpRequest) -> func.HttpResponse:
     admin, err = require_admin(req)
     if err:
@@ -177,7 +177,7 @@ def admin_get_feedback(req: func.HttpRequest) -> func.HttpResponse:
     return json_response(item)
 
 
-@app.route(route="admin-export", methods=["GET"])
+@app.route(route="mgmt-export", methods=["GET"])
 def admin_export(req: func.HttpRequest) -> func.HttpResponse:
     admin, err = require_admin(req)
     if err:
