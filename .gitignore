@@ -10,3 +10,12 @@ venv/
 *.egg-info/
 dist/
 build/
+
+# Azure Functions
+api/local.settings.json
+api/.python_packages/
+api/__pycache__/
+.azure/
+
+# SWA CLI
+.swa/

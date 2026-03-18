@@ -1,0 +1,21 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/css/*", "/js/*", "/qr/*", "/api/*"]
+  },
+  "routes": [
+    { "route": "/admin/*", "allowedRoles": ["anonymous"] },
+    { "route": "/api/admin/*", "methods": ["GET", "POST"], "allowedRoles": ["anonymous"] }
+  ],
+  "responseOverrides": {
+    "401": { "redirect": "/admin/login.html" }
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+  },
+  "platform": {
+    "apiRuntime": "python:3.11"
+  }
+}

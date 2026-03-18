@@ -1,104 +1,137 @@
 # MVP Summit Feedback
 
-A FastAPI web app for collecting real-time session feedback at the MVP Summit. Supports in-person kiosks with QR codes, online submission, voice capture, and an admin dashboard for reviewing and exporting responses.
+A web app for collecting real-time session feedback at the MVP Summit. Supports in-person kiosks with QR codes, online submission, voice capture, and an admin dashboard for reviewing and exporting responses.
+
+Built on **Azure Static Web Apps** + **Azure Functions** (Python) + **Azure Cosmos DB**.
 
 ## Features
 
 - **QR Code Check-in** — Generate per-topic QR codes that link attendees directly to the feedback form
-- **Kiosk Mode** — Simplified tablet interface for in-person feedback stations (`/kiosk/{topic}`)
+- **Kiosk Mode** — Simplified tablet interface for in-person feedback stations
 - **Voice Capture** — Browser-based speech-to-text feedback submission
 - **Online Form** — Topic picker landing page for remote attendees
 - **Admin Dashboard** — Filter, review, and export feedback with login protection
 
-## Quick Start
+## Architecture
 
-```bash
-# 1. Navigate to the project
-cd mvp-summit-feedback
-
-# 2. Create a virtual environment
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Configure environment
-cp .env.example .env
-# Edit .env — set SECRET_KEY, ADMIN_PASSWORD, etc.
-
-# 5. Run the app
-uvicorn app.main:app --reload
-
-# 6. Open http://localhost:8000
+```
+frontend/            # Static HTML/CSS/JS (served by Azure SWA)
+├── index.html
+├── submit.html
+├── thank-you.html
+├── kiosk.html
+├── voice.html
+├── admin/
+│   ├── login.html
+│   └── dashboard.html
+├── css/
+├── js/
+└── qr/              # Generated QR code images
+api/                 # Azure Functions (Python v2)
+scripts/             # Utilities (QR generator, etc.)
 ```
 
-The SQLite database (`db/feedback.db`) is created automatically on first run.
+## Prerequisites
 
-## Docker
+- **Azure subscription**
+- **Azure CLI** (`az`) — [Install](https://learn.microsoft.com/cli/azure/install-azure-cli)
+- **SWA CLI** — `npm install -g @azure/static-web-apps-cli`
+- **Python 3.11+**
+
+## Azure Setup
+
+### 1. Create Cosmos DB
 
 ```bash
-# Build
-docker build -t mvp-summit-feedback .
-
-# Run
-docker run -p 8000:8000 \
-  -e SECRET_KEY=your-secret-key \
-  -e ADMIN_PASSWORD=your-admin-password \
-  -v feedback-data:/app/db \
-  mvp-summit-feedback
+az cosmosdb create --name <account-name> --resource-group <rg> --capabilities EnableServerless
+az cosmosdb sql database create --account-name <account-name> --resource-group <rg> --name feedback-db
+az cosmosdb sql container create --account-name <account-name> --resource-group <rg> \
+  --database-name feedback-db --name feedback --partition-key-path /topic_id
+az cosmosdb sql container create --account-name <account-name> --resource-group <rg> \
+  --database-name feedback-db --name topics --partition-key-path /id
 ```
 
-Mount `/app/db` as a volume to persist the database across container restarts.
+### 2. Create Azure Static Web App
+
+Link your GitHub repository when creating the resource in the Azure Portal, or use the CLI:
+
+```bash
+az staticwebapp create --name <app-name> --resource-group <rg> \
+  --source https://github.com/<owner>/<repo> --branch main \
+  --app-location "/frontend" --api-location "/api" --output-location ""
+```
+
+### 3. Configure App Settings
+
+```bash
+az staticwebapp appsettings set --name <app-name> --resource-group <rg> --setting-names \
+  COSMOS_CONNECTION_STRING="<connection-string>" \
+  COSMOS_DATABASE="feedback-db" \
+  JWT_SECRET="<your-secret>" \
+  ADMIN_USERNAME="admin" \
+  ADMIN_PASSWORD="<your-password>"
+```
+
+## Local Development
+
+```bash
+# 1. Install the SWA CLI
+npm install -g @azure/static-web-apps-cli
+
+# 2. Create api/local.settings.json
+cat > api/local.settings.json <<'EOF'
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "COSMOS_CONNECTION_STRING": "<your-connection-string>",
+    "COSMOS_DATABASE": "feedback-db",
+    "JWT_SECRET": "local-dev-secret",
+    "ADMIN_USERNAME": "admin",
+    "ADMIN_PASSWORD": "admin"
+  }
+}
+EOF
+
+# 3. Start the local dev server
+swa start frontend --api-location api
+# Open http://localhost:4280
+```
 
 ## Generating QR Codes
 
-Generate QR codes that link to the feedback form for each topic:
-
 ```bash
-python -m app.qr_generator
+python scripts/generate_qr.py --base-url https://your-app.azurestaticapps.net
 ```
 
-Output is saved to the `qr_output/` directory.
+QR code images are saved to `frontend/qr/` by default. Use `--output-dir` to change the destination.
 
 ## URL Reference
 
 | URL | Purpose |
 |-----|---------|
 | `/` | Landing page — topic picker for online attendees |
-| `/submit?topic=X&source=Y` | Feedback form with optional topic/source params |
-| `/kiosk/{topic}` | Kiosk mode — simplified tablet interface |
-| `/voice` | Voice capture — browser speech-to-text |
-| `/admin` | Admin dashboard — login, filter, export |
+| `/submit.html?topic=X` | Feedback form with topic pre-selected |
+| `/kiosk.html?topic=X` | Kiosk mode — simplified tablet interface |
+| `/voice.html` | Voice capture — browser speech-to-text |
+| `/admin/login.html` | Admin login |
+| `/admin/dashboard.html` | Admin dashboard — filter, review, export |
 
-## Configuration
+## Environment Variables
 
-Environment variables (see `.env.example`):
+Configure these as Azure Static Web App **application settings** (or in `api/local.settings.json` for local dev):
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `APP_NAME` | Application display name | `MVP Summit Feedback` |
-| `SECRET_KEY` | Secret key for session signing | *(required)* |
-| `DATABASE_URL` | SQLAlchemy database URL | `sqlite:///./db/feedback.db` |
+| `COSMOS_CONNECTION_STRING` | Cosmos DB connection string | *(required)* |
+| `COSMOS_DATABASE` | Cosmos DB database name | `feedback-db` |
+| `JWT_SECRET` | Secret key for JWT token signing | *(required)* |
 | `ADMIN_USERNAME` | Admin login username | `admin` |
 | `ADMIN_PASSWORD` | Admin login password | *(required)* |
-| `BASE_URL` | Base URL for QR code links | `http://localhost:8000` |
 
-## Architecture
+## Deployment
 
-```
-app/
-├── main.py          # FastAPI app entry point
-├── models.py        # SQLAlchemy models
-├── database.py      # DB engine and session setup
-├── schemas.py       # Pydantic schemas
-├── auth.py          # Authentication logic
-├── seed.py          # Database seeding
-└── routers/         # Route handlers
-static/              # CSS, JS, images
-templates/           # Jinja2 HTML templates
-db/                  # SQLite database (auto-created)
-qr_output/           # Generated QR code images
-```
+Deployment is automatic via **GitHub Actions**. Pushing to `main` triggers the workflow in `.github/workflows/deploy.yml`, which builds and deploys the static frontend and API functions to Azure Static Web Apps.
 
-Built with **FastAPI**, **SQLAlchemy**, **Jinja2**, and **SQLite**.
+Pull requests get automatic staging environments for preview.
