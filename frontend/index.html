@@ -39,29 +39,16 @@
         try {
             const topics = await api.get('/topics');
 
-            // Group by category
-            const grouped = {};
-            topics.forEach(function (t) {
-                const cat = t.category || 'General';
-                if (!grouped[cat]) grouped[cat] = [];
-                grouped[cat].push(t);
+            let html = '<div class="topic-grid">';
+            topics.forEach(function (topic) {
+                html += `
+                    <a href="/submit.html?topic=${encodeURIComponent(topic.id)}" class="topic-card">
+                        <h3>${esc(topic.name)}</h3>
+                        <p>${esc(topic.description || '')}</p>
+                        <span class="card-arrow">Share feedback →</span>
+                    </a>`;
             });
-
-            let html = '';
-            for (const [category, items] of Object.entries(grouped)) {
-                html += `<h2 style="margin-top: 2rem; font-size: 1.125rem; color: var(--color-text-muted);">${esc(category)}</h2>`;
-                html += '<div class="topic-grid">';
-                items.forEach(function (topic) {
-                    html += `
-                        <a href="/submit.html?topic=${encodeURIComponent(topic.id)}" class="topic-card">
-                            <span class="card-category">${esc(topic.category || 'General')}</span>
-                            <h3>${esc(topic.name)}</h3>
-                            <p>${esc(topic.description || '')}</p>
-                            <span class="card-arrow">Share feedback →</span>
-                        </a>`;
-                });
-                html += '</div>';
-            }
+            html += '</div>';
 
             container.innerHTML = html;
         } catch (err) {
