@@ -43,77 +43,116 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
-    let recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
+    let recognition = null;
     let isRecording = false;
+    let shouldBeRecording = false;
     let finalTranscript = "";
 
+    function createRecognition() {
+        const rec = new SpeechRecognition();
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = "en-US";
+
+        rec.onstart = function () {
+            isRecording = true;
+            recordBtn.classList.add("recording");
+            statusText.textContent = "Listening...";
+        };
+
+        rec.onresult = function (event) {
+            let interimTranscript = "";
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript + " ";
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+
+            transcriptBox.textContent = finalTranscript + interimTranscript;
+            contentInput.value = (finalTranscript + interimTranscript).trim();
+            submitBtn.disabled = !contentInput.value;
+        };
+
+        rec.onerror = function (event) {
+            console.error("Speech recognition error:", event.error);
+
+            if (event.error === "no-speech") {
+                // Don't stop — just let onend auto-restart
+                return;
+            } else if (event.error === "audio-capture") {
+                statusText.textContent = "No microphone found. Please check your device.";
+                shouldBeRecording = false;
+            } else if (event.error === "not-allowed") {
+                statusText.textContent = "Microphone access denied. Please allow microphone access and try again.";
+                shouldBeRecording = false;
+            } else if (event.error === "aborted") {
+                return;
+            } else {
+                statusText.textContent = "Error occurred. Tap to try again.";
+                shouldBeRecording = false;
+            }
+
+            isRecording = false;
+            recordBtn.classList.remove("recording");
+        };
+
+        rec.onend = function () {
+            isRecording = false;
+
+            // Auto-restart if the user hasn't pressed stop
+            if (shouldBeRecording) {
+                try {
+                    recognition = createRecognition();
+                    recognition.start();
+                } catch (e) {
+                    console.error("Failed to restart recognition:", e);
+                    shouldBeRecording = false;
+                    recordBtn.classList.remove("recording");
+                    statusText.textContent = finalTranscript.trim()
+                        ? "Recording stopped"
+                        : "Tap to start recording";
+                }
+                return;
+            }
+
+            recordBtn.classList.remove("recording");
+            if (finalTranscript.trim()) {
+                statusText.textContent = "Recording stopped";
+                contentInput.value = finalTranscript.trim();
+                submitBtn.disabled = false;
+            } else {
+                statusText.textContent = "Tap to start recording";
+            }
+        };
+
+        return rec;
+    }
+
     recordBtn.addEventListener("click", function () {
-        if (isRecording) {
-            recognition.stop();
+        if (shouldBeRecording) {
+            shouldBeRecording = false;
+            if (recognition) {
+                try { recognition.stop(); } catch (e) { /* ignore */ }
+            }
         } else {
             finalTranscript = "";
             transcriptBox.classList.remove("empty");
             transcriptBox.textContent = "";
-            recognition.start();
-        }
-    });
-
-    recognition.onstart = function () {
-        isRecording = true;
-        recordBtn.classList.add("recording");
-        statusText.textContent = "Listening...";
-    };
-
-    recognition.onresult = function (event) {
-        let interimTranscript = "";
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0].transcript;
-            if (event.results[i].isFinal) {
-                finalTranscript += transcript + " ";
-            } else {
-                interimTranscript += transcript;
+            shouldBeRecording = true;
+            recognition = createRecognition();
+            try {
+                recognition.start();
+            } catch (e) {
+                console.error("Failed to start recognition:", e);
+                shouldBeRecording = false;
+                statusText.textContent = "Could not start recording. Please try again.";
             }
         }
-
-        transcriptBox.textContent = finalTranscript + interimTranscript;
-        contentInput.value = (finalTranscript + interimTranscript).trim();
-        submitBtn.disabled = !contentInput.value;
-    };
-
-    recognition.onerror = function (event) {
-        console.error("Speech recognition error:", event.error);
-
-        if (event.error === "no-speech") {
-            statusText.textContent = "No speech detected. Tap to try again.";
-        } else if (event.error === "audio-capture") {
-            statusText.textContent = "No microphone found. Please check your device.";
-        } else if (event.error === "not-allowed") {
-            statusText.textContent = "Microphone access denied. Please allow microphone access.";
-        } else {
-            statusText.textContent = "Error occurred. Tap to try again.";
-        }
-
-        isRecording = false;
-        recordBtn.classList.remove("recording");
-    };
-
-    recognition.onend = function () {
-        isRecording = false;
-        recordBtn.classList.remove("recording");
-
-        if (finalTranscript.trim()) {
-            statusText.textContent = "Recording stopped";
-            contentInput.value = finalTranscript.trim();
-            submitBtn.disabled = false;
-        } else {
-            statusText.textContent = "Tap to start recording";
-        }
-    };
+    });
 
     setupSubmit();
 
