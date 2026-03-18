@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Dashboard — MVP Summit Feedback</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .detail-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        .detail-modal {
+            background: var(--color-surface);
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 640px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+        .detail-modal .detail-meta > div { margin-bottom: 0.5rem; }
+        .detail-modal .detail-content { margin-top: 1.5rem; }
+        .detail-modal .detail-submitter { margin-top: 1.5rem; }
+        .detail-close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--color-text-muted);
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">💬</span>
+                <span class="logo-text">MVP Summit Feedback</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="admin-header">
+            <h1>Feedback Dashboard</h1>
+            <div class="admin-actions">
+                <button id="export-csv" class="btn btn-secondary">Export CSV</button>
+                <button id="export-json" class="btn btn-secondary">Export JSON</button>
+                <button id="logout-btn" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+
+        <div id="stats-row" class="stats-row"></div>
+
+        <form id="filter-form" class="admin-filters">
+            <div class="filter-group">
+                <label for="topic">Topic</label>
+                <select id="topic" name="topic">
+                    <option value="">All Topics</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="source">Source</label>
+                <select id="source" name="source">
+                    <option value="">All Sources</option>
+                    <option value="online">Online</option>
+                    <option value="qr_code">QR Code</option>
+                    <option value="kiosk">Kiosk</option>
+                    <option value="voice">Voice</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="search">Search</label>
+                <input type="text" id="search" name="search" placeholder="Keyword search…">
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </div>
+        </form>
+
+        <p id="results-summary"></p>
+
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Topic</th>
+                    <th>Content</th>
+                    <th>Source</th>
+                    <th>Submitter</th>
+                </tr>
+            </thead>
+            <tbody id="feedback-body">
+                <tr><td colspan="5" style="text-align:center;padding:2rem;">Loading…</td></tr>
+            </tbody>
+        </table>
+
+        <div id="pagination" class="pagination"></div>
+        <div id="detail-container"></div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>MVP Summit — Your voice matters to us</p>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script>
+    (function () {
+        if (!api.isAuthenticated()) {
+            window.location.href = '/admin/login.html';
+            return;
+        }
+
+        let currentPage = 1;
+        let topicsMap = {};
+
+        // --- Helpers ---
+        function esc(str) {
+            const el = document.createElement('span');
+            el.textContent = str;
+            return el.innerHTML;
+        }
+
+        function formatSource(src) {
+            return src ? src.replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) : '';
+        }
+
+        function getFilterParams() {
+            const topic = document.getElementById('topic').value;
+            const source = document.getElementById('source').value;
+            const search = document.getElementById('search').value.trim();
+            const parts = [];
+            if (topic) parts.push('topic=' + encodeURIComponent(topic));
+            if (source) parts.push('source=' + encodeURIComponent(source));
+            if (search) parts.push('search=' + encodeURIComponent(search));
+            parts.push('page=' + currentPage);
+            return parts.join('&');
+        }
+
+        // --- Load topics into filter dropdown ---
+        async function loadTopics() {
+            try {
+                const topics = await api.get('/topics');
+                const select = document.getElementById('topic');
+                topics.forEach(function (t) {
+                    topicsMap[t.id] = t.name;
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = t.name;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Failed to load topics:', err);
+            }
+        }
+
+        // --- Load feedback table ---
+        async function loadFeedback() {
+            try {
+                const data = await api.get('/admin/feedback?' + getFilterParams(), true);
+                const items = data.items || [];
+                const total = data.total || 0;
+                const pageSize = data.page_size || 20;
+                const totalPages = Math.ceil(total / pageSize);
+
+                // Stats
+                renderStats(total, items);
+
+                // Summary
+                document.getElementById('results-summary').textContent =
+                    'Showing ' + items.length + ' of ' + total + ' results';
+
+                // Table body
+                const tbody = document.getElementById('feedback-body');
+                if (items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;">No feedback found.</td></tr>';
+                } else {
+                    tbody.innerHTML = items.map(function (fb) {
+                        const date = fb.created_at ? fb.created_at.replace('T', ' ').substring(0, 16) : '';
+                        const topicName = fb.topic_name || topicsMap[fb.topic_id] || '';
+                        const preview = fb.content && fb.content.length > 120 ? fb.content.substring(0, 120) + '…' : (fb.content || '');
+                        const source = fb.source || '';
+                        return '<tr data-id="' + esc(fb.id) + '" data-topic="' + esc(fb.topic_id || '') + '" style="cursor:pointer">' +
+                            '<td>' + esc(date) + '</td>' +
+                            '<td>' + esc(topicName) + '</td>' +
+                            '<td class="content-preview">' + esc(preview) + '</td>' +
+                            '<td><span class="badge badge-' + esc(source) + '">' + esc(formatSource(source)) + '</span></td>' +
+                            '<td>' + esc(fb.submitter_name || '—') + '</td>' +
+                            '</tr>';
+                    }).join('');
+                }
+
+                // Row click → detail modal
+                tbody.querySelectorAll('tr[data-id]').forEach(function (row) {
+                    row.addEventListener('click', function () {
+                        showDetail(row.dataset.id, row.dataset.topic);
+                    });
+                });
+
+                // Pagination
+                renderPagination(totalPages);
+            } catch (err) {
+                console.error('Failed to load feedback:', err);
+                document.getElementById('feedback-body').innerHTML =
+                    '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--color-error);">Failed to load feedback.</td></tr>';
+            }
+        }
+
+        function renderStats(total, items) {
+            const today = new Date().toISOString().substring(0, 10);
+            let todayCount = 0;
+            const sourceCounts = {};
+
+            items.forEach(function (fb) {
+                if (fb.created_at && fb.created_at.substring(0, 10) === today) todayCount++;
+                const src = fb.source || 'unknown';
+                sourceCounts[src] = (sourceCounts[src] || 0) + 1;
+            });
+
+            let html = '<div class="stat-card"><div class="stat-value">' + total + '</div><div class="stat-label">Total Feedback</div></div>';
+            html += '<div class="stat-card"><div class="stat-value">' + todayCount + '</div><div class="stat-label">Today</div></div>';
+
+            for (const [src, count] of Object.entries(sourceCounts)) {
+                html += '<div class="stat-card"><div class="stat-value">' + count + '</div><div class="stat-label">' + esc(formatSource(src)) + '</div></div>';
+            }
+
+            document.getElementById('stats-row').innerHTML = html;
+        }
+
+        function renderPagination(totalPages) {
+            const container = document.getElementById('pagination');
+            if (totalPages <= 1) { container.innerHTML = ''; return; }
+
+            let html = '';
+            if (currentPage > 1) {
+                html += '<a href="#" data-page="' + (currentPage - 1) + '" class="btn btn-secondary">&laquo; Prev</a>';
+            }
+
+            for (let p = 1; p <= totalPages; p++) {
+                if (p <= 3 || p > totalPages - 3 || (p >= currentPage - 2 && p <= currentPage + 2)) {
+                    if (p === currentPage) {
+                        html += '<span class="btn btn-primary">' + p + '</span>';
+                    } else {
+                        html += '<a href="#" data-page="' + p + '" class="btn btn-secondary">' + p + '</a>';
+                    }
+                } else if (p === 4 || p === totalPages - 3) {
+                    html += '<span>…</span>';
+                }
+            }
+
+            if (currentPage < totalPages) {
+                html += '<a href="#" data-page="' + (currentPage + 1) + '" class="btn btn-secondary">Next &raquo;</a>';
+            }
+
+            container.innerHTML = html;
+            container.querySelectorAll('a[data-page]').forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    currentPage = parseInt(this.dataset.page);
+                    loadFeedback();
+                });
+            });
+        }
+
+        // --- Detail modal ---
+        async function showDetail(id, topicId) {
+            const container = document.getElementById('detail-container');
+            try {
+                const params = topicId ? '?topic_id=' + encodeURIComponent(topicId) : '';
+                const fb = await api.get('/admin/feedback/' + encodeURIComponent(id) + params, true);
+
+                const topicName = fb.topic_name || topicsMap[fb.topic_id] || '—';
+                const date = fb.created_at ? fb.created_at.replace('T', ' ') : '—';
+
+                let html = '<div class="detail-overlay" id="detail-overlay">';
+                html += '<div class="detail-modal">';
+                html += '<button class="detail-close" id="detail-close">&times;</button>';
+                html += '<h2>Feedback Detail</h2>';
+                html += '<div class="detail-meta">';
+                html += '<div><strong>Topic:</strong> ' + esc(topicName) + '</div>';
+                if (fb.session_name) {
+                    html += '<div><strong>Session:</strong> ' + esc(fb.session_name) + '</div>';
+                }
+                html += '<div><strong>Source:</strong> <span class="badge badge-' + esc(fb.source || '') + '">' + esc(formatSource(fb.source)) + '</span></div>';
+                html += '<div><strong>Date:</strong> ' + esc(date) + '</div>';
+                html += '</div>';
+                html += '<div class="detail-content"><h3>Feedback</h3><p>' + esc(fb.content || '') + '</p></div>';
+
+                if (fb.submitter_name || fb.submitter_email) {
+                    html += '<div class="detail-submitter"><h3>Submitter</h3>';
+                    if (fb.submitter_name) html += '<div><strong>Name:</strong> ' + esc(fb.submitter_name) + '</div>';
+                    if (fb.submitter_email) html += '<div><strong>Email:</strong> ' + esc(fb.submitter_email) + '</div>';
+                    html += '</div>';
+                }
+
+                html += '</div></div>';
+                container.innerHTML = html;
+
+                document.getElementById('detail-close').addEventListener('click', function () {
+                    container.innerHTML = '';
+                });
+                document.getElementById('detail-overlay').addEventListener('click', function (e) {
+                    if (e.target === this) container.innerHTML = '';
+                });
+            } catch (err) {
+                console.error('Failed to load feedback detail:', err);
+            }
+        }
+
+        // --- Export ---
+        async function exportData(format) {
+            const filterParams = getFilterParams();
+            const url = API_BASE + '/admin/export?' + 'format=' + format + '&' + filterParams;
+
+            try {
+                const res = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + api.getToken() },
+                });
+
+                if (res.status === 401) {
+                    api.clearToken();
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+
+                const blob = await res.blob();
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'feedback.' + format;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            } catch (err) {
+                console.error('Export failed:', err);
+            }
+        }
+
+        // --- Event listeners ---
+        document.getElementById('filter-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            currentPage = 1;
+            loadFeedback();
+        });
+
+        document.getElementById('export-csv').addEventListener('click', function () { exportData('csv'); });
+        document.getElementById('export-json').addEventListener('click', function () { exportData('json'); });
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+            api.clearToken();
+            window.location.href = '/admin/login.html';
+        });
+
+        // --- Init ---
+        loadTopics().then(loadFeedback);
+    })();
+    </script>
+</body>
+</html>

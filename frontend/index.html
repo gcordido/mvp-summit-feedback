@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVP Summit Feedback</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">💬</span>
+                <span class="logo-text">MVP Summit Feedback</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>We'd Love to Hear From You</h1>
+            <p>Your feedback helps shape the products you use every day. Select a topic below to share your thoughts.</p>
+        </section>
+
+        <div id="topics-container"></div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>MVP Summit — Your voice matters to us</p>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script>
+    (async function () {
+        const container = document.getElementById('topics-container');
+
+        try {
+            const topics = await api.get('/topics');
+
+            // Group by category
+            const grouped = {};
+            topics.forEach(function (t) {
+                const cat = t.category || 'General';
+                if (!grouped[cat]) grouped[cat] = [];
+                grouped[cat].push(t);
+            });
+
+            let html = '';
+            for (const [category, items] of Object.entries(grouped)) {
+                html += `<h2 style="margin-top: 2rem; font-size: 1.125rem; color: var(--color-text-muted);">${esc(category)}</h2>`;
+                html += '<div class="topic-grid">';
+                items.forEach(function (topic) {
+                    html += `
+                        <a href="/submit.html?topic=${encodeURIComponent(topic.id)}" class="topic-card">
+                            <span class="card-category">${esc(topic.category || 'General')}</span>
+                            <h3>${esc(topic.name)}</h3>
+                            <p>${esc(topic.description || '')}</p>
+                            <span class="card-arrow">Share feedback →</span>
+                        </a>`;
+                });
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+        } catch (err) {
+            container.innerHTML = '<p style="text-align:center;color:var(--color-error);">Could not load topics. Please try again later.</p>';
+            console.error('Failed to load topics:', err);
+        }
+    })();
+
+    function esc(str) {
+        const el = document.createElement('span');
+        el.textContent = str;
+        return el.innerHTML;
+    }
+    </script>
+</body>
+</html>

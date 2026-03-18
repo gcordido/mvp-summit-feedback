@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Your Feedback — MVP Summit</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">💬</span>
+                <span class="logo-text">MVP Summit Feedback</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="form-card">
+            <h2>Share Your Feedback</h2>
+            <p class="form-subtitle">Your thoughts are valuable — tell us what's on your mind.</p>
+
+            <form id="feedback-form">
+                <div class="form-group">
+                    <label for="topic_id">Topic</label>
+                    <select id="topic_id" name="topic_id" required>
+                        <option value="" disabled selected>Select a topic…</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="session_name">Which session is this about? <span class="label-optional">(optional)</span></label>
+                    <input type="text" id="session_name" name="session_name" placeholder="e.g. Keynote, Breakout Session 3">
+                </div>
+
+                <div class="form-group">
+                    <label for="content">What would you like us to know?</label>
+                    <textarea id="content" name="content" required placeholder="Share your thoughts, ideas, or suggestions. We read every piece of feedback."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="submitter_name">Your name <span class="label-optional">(optional)</span></label>
+                    <input type="text" id="submitter_name" name="submitter_name" placeholder="Jane Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="submitter_email">Your email <span class="label-optional">(optional)</span></label>
+                    <input type="email" id="submitter_email" name="submitter_email" placeholder="jane@example.com">
+                </div>
+
+                <div id="form-error" class="alert alert-error" style="display:none;"></div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">Submit Feedback</button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>MVP Summit — Your voice matters to us</p>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script>
+    (async function () {
+        const params = new URLSearchParams(window.location.search);
+        const selectedTopic = params.get('topic') || '';
+        const source = params.get('source') || 'online';
+        const select = document.getElementById('topic_id');
+
+        try {
+            const topics = await api.get('/topics');
+            topics.forEach(function (t) {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = t.name;
+                if (t.id === selectedTopic) opt.selected = true;
+                select.appendChild(opt);
+            });
+        } catch (err) {
+            console.error('Failed to load topics:', err);
+        }
+
+        document.getElementById('feedback-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById('form-error');
+            errEl.style.display = 'none';
+
+            const body = {
+                topic_id: select.value,
+                content: document.getElementById('content').value.trim(),
+                source: source,
+            };
+
+            const name = document.getElementById('submitter_name').value.trim();
+            const email = document.getElementById('submitter_email').value.trim();
+            const session = document.getElementById('session_name').value.trim();
+            if (name) body.submitter_name = name;
+            if (email) body.submitter_email = email;
+            if (session) body.session_name = session;
+
+            try {
+                await api.post('/feedback', body);
+                window.location.href = '/thank-you.html';
+            } catch (err) {
+                errEl.textContent = err.message || 'Something went wrong. Please try again.';
+                errEl.style.display = 'block';
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

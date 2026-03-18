@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiosk — MVP Summit Feedback</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="kiosk-mode">
+    <header class="site-header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">💬</span>
+                <span class="logo-text">MVP Summit Feedback</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="kiosk-container" id="kiosk-root">
+            <div class="kiosk-card">
+                <p style="text-align:center;color:var(--color-text-muted);">Loading topic…</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>MVP Summit — Your voice matters to us</p>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/kiosk.js"></script>
+</body>
+</html>

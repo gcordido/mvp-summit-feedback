@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Feedback — MVP Summit Feedback</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">💬</span>
+                <span class="logo-text">MVP Summit Feedback</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="voice-container">
+            <h2>Voice Feedback</h2>
+            <p class="kiosk-subtitle">Select a topic, tap record, and speak your mind</p>
+
+            <div id="voice-success" class="alert alert-success" style="display:none;">
+                ✅ Your voice feedback has been submitted successfully. Thank you!
+            </div>
+
+            <form id="voice-form">
+                <div class="form-group">
+                    <label for="topic-select">Topic</label>
+                    <select id="topic-select" name="topic_id" required>
+                        <option value="">— Select a topic —</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="label-optional">Session name (optional)</label>
+                    <input type="text" id="session-name" name="session_name" placeholder="e.g. Day 1 Keynote">
+                </div>
+
+                <div class="voice-card">
+                    <div id="transcript-box" class="transcript-box empty">
+                        Your spoken words will appear here...
+                    </div>
+
+                    <div class="voice-controls">
+                        <button type="button" id="record-btn" class="btn-record" title="Tap to start recording">
+                            🎤
+                        </button>
+                    </div>
+
+                    <p id="voice-status" class="voice-status">Tap to start recording</p>
+                </div>
+
+                <input type="hidden" id="voice-content" name="content">
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block btn-lg" disabled>
+                    Submit Voice Feedback
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>MVP Summit — Your voice matters to us</p>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/voice.js"></script>
+</body>
+</html>
