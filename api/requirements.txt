@@ -1,6 +1,5 @@
 azure-functions
 azure-cosmos
-azure-identity
 pyjwt
 qrcode[pil]
 requests
