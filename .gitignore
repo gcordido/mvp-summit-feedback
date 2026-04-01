@@ -19,3 +19,6 @@ api/__pycache__/
 
 # SWA CLI
 .swa/
+
+# Cosmos DB backups
+backup/
